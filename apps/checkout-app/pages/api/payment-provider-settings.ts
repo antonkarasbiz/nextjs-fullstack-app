@@ -1,12 +1,29 @@
+import { getTokenDataFromRequest } from "@/backend/auth";
 import { getPrivateSettings } from "@/backend/configuration/settings";
-import { allowCors } from "@/backend/utils";
+import { allowCors, requireAuthorization } from "@/backend/utils";
 import { NextApiRequest, NextApiResponse } from "next";
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const settings = await getPrivateSettings();
+  const tokenData = getTokenDataFromRequest(req);
 
-  console.log(settings); // for deployment debug pusposes
+  const tokenDomain = tokenData?.["iss"];
 
-  res.status(200).json(settings.paymentProviders);
+  if (!tokenDomain) {
+    return res.status(500).json({ error: "Token iss is not correct" });
+  }
+
+  const apiUrl = `https://${tokenDomain}/graphql/`;
+
+  try {
+    const settings = await getPrivateSettings(apiUrl);
+
+    console.log(settings); // for deployment debug pusposes
+
+    res.status(200).json({
+      data: settings.paymentProviders,
+    });
+  } catch (error) {
+    return res.status(500).json({ error });
+  }
 }
-export default allowCors(handler);
+export default allowCors(requireAuthorization(handler));
