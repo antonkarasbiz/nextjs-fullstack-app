@@ -4,10 +4,12 @@ import { cn } from "@/lib/utils";
 import type { OptionRendererProps } from "../types";
 
 /**
- * Renders a color swatch option as a circular button.
+ * Renders a swatch option as a circular button.
+ *
+ * Supports Saleor Swatch attributes with hex colors (image swatches use ImageSwatchPillOption).
  *
  * Visual states:
- * - Normal: Full color, clickable
+ * - Normal: Full color/image, clickable
  * - Selected: Ring indicator
  * - Incompatible: Dimmed (50% opacity), still clickable
  * - Out of stock: Diagonal strikethrough, disabled
@@ -62,11 +64,20 @@ export function ColorSwatchOption({ option, isSelected, onSelect, isPending }: O
 				aria-label={accessibleLabel}
 				aria-pressed={isSelected}
 			>
-				<span
-					className="absolute inset-[3px] rounded-full"
-					style={{ backgroundColor: option.colorHex }}
-					aria-hidden="true"
-				/>
+				{option.colorHex ? (
+					<span
+						className="absolute inset-[3px] rounded-full"
+						style={{ backgroundColor: option.colorHex }}
+						aria-hidden="true"
+					/>
+				) : (
+					<span
+						className="absolute inset-[3px] flex items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground"
+						aria-hidden="true"
+					>
+						{option.name.charAt(0)}
+					</span>
+				)}
 				{/* Out of stock: diagonal strikethrough */}
 				{isOutOfStock && (
 					<span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
